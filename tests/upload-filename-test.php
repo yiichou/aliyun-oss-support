@@ -48,11 +48,15 @@ check($upload->uniqueFilename('photo.jpg', '.jpg', '/wordpress/uploads/2026/10')
 check($lookup->calls[0] === ['test-bucket', 'media/2026/10/photo.jpg'], 'Remote lookup must use configured storage path');
 $lookup->exists = true;
 check($upload->uniqueFilename('photo.jpg', '.jpg', '/wordpress/uploads/2026/10') === 'photo-xyz.jpg', 'Existing remote object must change filename');
+
+$lookup->exists = false;
 $lookup->fail = true;
-try {
-    $upload->uniqueFilename('photo.jpg', '.jpg', '/wordpress/uploads/2026/10');
-    throw new RuntimeException('Permission error was silently ignored');
-} catch (RuntimeException $e) {
-    check($e->getMessage() === 'Metadata permission denied', 'Permission error must propagate');
-}
-echo "PASS: 6 cases covering conditional metadata checks, storage paths, collisions and permission errors.\n";
+$log = tempnam(sys_get_temp_dir(), 'oss');
+ini_set('log_errors', '1');
+ini_set('error_log', $log);
+$filename = $upload->uniqueFilename('photo.jpg', '.jpg', '/wordpress/uploads/2026/10');
+$logged = file_get_contents($log);
+unlink($log);
+check($filename === 'photo-xyz.jpg', 'Failed lookup must be treated as a collision instead of breaking the upload');
+check(strpos($logged, 'Metadata permission denied') !== false, 'Failed lookup must be logged');
+echo "PASS: 7 cases covering conditional metadata checks, storage paths, collisions and lookup errors.\n";
