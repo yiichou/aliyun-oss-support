@@ -164,4 +164,4 @@ php tests\attachment-cleanup-test.php
 
 ## 开源协议
 
-BSD
+[GPL v2 or later](LICENSE.md)

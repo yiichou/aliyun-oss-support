@@ -6,6 +6,8 @@
  * Author URI: https://yii.im/
  * Version: 3.6.2
  * Updated_at: 2026-12-22
+ * License: GPLv2 or later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  */
 
 /*  Copyright 2016  Ivan Chou  (email : yiichou@gmail.com)
