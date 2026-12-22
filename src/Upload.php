@@ -47,7 +47,10 @@ class Upload
             error_log('Aliyun OSS: failed to check whether ' . $object . ' exists: ' . $e->getMessage());
             $doesExist = true;
         }
-        $doesExist && $filename = rtrim($filename, $ext) . '-' . strtolower(wp_generate_password(3, false)) . $ext;
+        if ($doesExist) {
+            $name = preg_replace('/' . preg_quote($ext, '/') . '$/i', '', $filename);
+            $filename = $name . '-' . strtolower(wp_generate_password(3, false)) . $ext;
+        }
         return $filename;
     }
 
