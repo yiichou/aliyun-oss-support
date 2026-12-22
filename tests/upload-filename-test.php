@@ -48,6 +48,16 @@ check($upload->uniqueFilename('photo.jpg', '.jpg', '/wordpress/uploads/2026/10')
 check($lookup->calls[0] === ['test-bucket', 'media/2026/10/photo.jpg'], 'Remote lookup must use configured storage path');
 $lookup->exists = true;
 check($upload->uniqueFilename('photo.jpg', '.jpg', '/wordpress/uploads/2026/10') === 'photo-xyz.jpg', 'Existing remote object must change filename');
+foreach ([
+    ['img.jpg', '.jpg', 'img-xyz.jpg'],
+    ['IMG_7690.JPG', '.JPG', 'IMG_7690-xyz.jpg'],
+    ['设计图.png', '.png', '设计图-xyz.png'],
+    ['a.jpg.jpg', '.jpg', 'a.jpg-xyz.jpg'],
+    ['README', '', 'README-xyz'],
+] as [$original, $ext, $expected]) {
+    $actual = $upload->uniqueFilename($original, $ext, '/wordpress/uploads/2026/10');
+    check($actual === $expected, "Suffix must be inserted before the extension of {$original}, got {$actual}");
+}
 
 $lookup->exists = false;
 $lookup->fail = true;
@@ -59,4 +69,4 @@ $logged = file_get_contents($log);
 unlink($log);
 check($filename === 'photo-xyz.jpg', 'Failed lookup must be treated as a collision instead of breaking the upload');
 check(strpos($logged, 'Metadata permission denied') !== false, 'Failed lookup must be logged');
-echo "PASS: 7 cases covering conditional metadata checks, storage paths, collisions and lookup errors.\n";
+echo "PASS: 12 cases covering conditional metadata checks, storage paths, collisions, extensions and lookup errors.\n";
