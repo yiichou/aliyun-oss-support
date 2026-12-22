@@ -14,7 +14,6 @@ class Config
     public static $region = "";
     public static $storePath = "/";
     public static $staticHost = "";
-    public static $safeStaticHost = "";
     public static $enableImgService = false;
     public static $enableImgStyle = false;
     public static $sourceImgProtect = false;
@@ -29,16 +28,13 @@ class Config
     public static $enableUrlAuth = false;
     public static $urlAuthMethod = "A";
     public static $urlAuthPrimaryKey = "";
-    public static $urlAuthAuxKey = "";
     public static $urlAuthExpTime = 1 ;
-    public static $enableUrlAuth_debug = false ;
     public static $originOptions = array(
         'bucket' => "",
         'ak' => "",
         'sk' => "",
         'region' => "oss-cn-hangzhou",
         'internal' => false,
-        'vpc' => false,
         'path' => "",
         'static_url' => "",
         'img_url' => "",
@@ -53,7 +49,6 @@ class Config
         'urlAuth' => false,
         'authMethod' => "A",
         'authPrimaryKey' => "",
-        'authAuxKey' => "",
         'authExpTime' => 1,
     );
 
@@ -72,7 +67,6 @@ class Config
         if ($options['static_url']) {
             self::$staticHost = (self::isHttps() ? 'https://' : 'http://') . $options['static_url'];
         }
-        self::$safeStaticHost = "https://{$options['bucket']}.{$options['region']}.aliyuncs.com";
 
         if ($options['img_service'] || $options['img_url']) {
             self::$enableImgService = true;
@@ -94,7 +88,6 @@ class Config
         self:: $enableUrlAuth =  $options['urlAuth'];
         self:: $urlAuthMethod =  $options['authMethod'];
         self:: $urlAuthPrimaryKey =  $options['authPrimaryKey'];
-        self:: $urlAuthAuxKey =  $options['authAuxKey'];
         self:: $urlAuthExpTime =  $options['authExpTime'] ;
 
         if (self::$accessKeyId && self::$accessKeySecret && self::$endpoint) {
@@ -109,18 +102,6 @@ class Config
     public static function isHttps(): bool
     {
         return is_ssl() || stripos(get_option('home'), 'https://') === 0;
-    }
-
-    public static function monthDir($time)
-    {
-        $wp_upload_dir = wp_upload_dir($time);
-        return $wp_upload_dir['path'];
-    }
-
-    public static function baseUrl()
-    {
-        $wp_upload_dir = wp_upload_dir();
-        return $wp_upload_dir['baseurl'];
     }
 
     public static function isInstallerRequest(): bool

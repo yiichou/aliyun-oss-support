@@ -284,15 +284,14 @@ class UrlHelper
      */
     public function imageUrlSavePre($content)
     {//该方法暂时只适用于A方式
-        if (Config::$enableUrlAuth || 1) {//如果鉴权打开则进行操作
-            $matches = preg_match_all('/<img.*? src=".*"\/>/', stripslashes($content), $imgs);
-            if ($matches > 0) {
-                foreach ($imgs[0] as $val) {
-                    preg_match('/auth_key.*(?=".*alt)/', var_export($val, true), $auth_key);
-                    if (!empty($auth_key[0])) {
-                        $content = str_replace('?' . $auth_key[0], '', $content);
-                        $content = str_replace('&amp;' . $auth_key[0], '', $content);
-                    }
+        // 无论鉴权是否打开都执行，关闭鉴权后保存旧文章时也能去掉残留的参数
+        $matches = preg_match_all('/<img.*? src=".*"\/>/', stripslashes($content), $imgs);
+        if ($matches > 0) {
+            foreach ($imgs[0] as $val) {
+                preg_match('/auth_key.*(?=".*alt)/', var_export($val, true), $auth_key);
+                if (!empty($auth_key[0])) {
+                    $content = str_replace('?' . $auth_key[0], '', $content);
+                    $content = str_replace('&amp;' . $auth_key[0], '', $content);
                 }
             }
         }

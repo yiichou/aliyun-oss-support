@@ -14,7 +14,6 @@ doc/
 .idea
 .vscode
 .secret
-aliyun-oss-wp.phar
 aliyun-oss*.zip
 vendor/
 /out/

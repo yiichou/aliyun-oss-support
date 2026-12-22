@@ -91,7 +91,6 @@ class Setting
         isset($_POST['access_key']) && $options['ak'] = trim($_POST['access_key']);
         isset($_POST['region']) && $options['region'] = trim($_POST['region']);
         $options['internal'] = isset($_POST['internal']);
-        $options['vpc'] = isset($_POST['vpc']);
         empty($_POST['access_key_secret']) || $options['sk'] = trim($_POST['access_key_secret']);
 
         isset($_POST['bucket']) && $options['bucket'] = trim($_POST['bucket']);
@@ -115,13 +114,13 @@ class Setting
 
         $options['keep_settings'] = isset($_POST['keep_settings']);
         isset($_POST['exclude']) && $options['exclude'] = trim(stripslashes($_POST['exclude']));
-        unset($options['img_url']);
+        // 清掉旧版本保存过、现在已不用的配置
+        unset($options['img_url'], $options['vpc'], $options['authAuxKey']);
         
         //url鉴权设置
         $options['urlAuth'] = isset($_POST['urlAuth']);
         isset($_POST['authMethod']) && $options['authMethod'] = trim($_POST['authMethod']);
         empty($_POST['authPrimaryKey']) || $options['authPrimaryKey'] = trim($_POST['authPrimaryKey']);
-        empty($_POST['authAuxKey']) || $options['authAuxKey'] = trim($_POST['authAuxKey']);
         isset($_POST['authExpTime']) && $options['authExpTime'] = (int)$_POST['authExpTime'];
         
         $saved = false;

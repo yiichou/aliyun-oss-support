@@ -215,12 +215,6 @@ $d = 'aliyun-oss';
                         <p class="description"><?php echo __("Set Authentication Key as you like, please don't use AK or SK", $d) ?></p>                    
                     </td>
                 </tr>
-                <tr style="display:none">
-                    <th scope="row"><label for="authAuxKey"></label><?php echo __('url Auth Aux Key', $d) ?></th>
-                    <td>
-                        <input name="authAuxKey" type="text" id="authAuxKey" value="<?php echo esc_attr($options['authAuxKey']) ?>" class="regular-text host">
-                    </td>
-                </tr>
                 <tr>
                     <th scope="row"><label for="authExpTime"></label><?php echo __('url Auth Exp Time', $d) ?></th>
                     <td>
@@ -343,9 +337,9 @@ $d = 'aliyun-oss';
         /*CDN Authentication*/
         $('#urlAuth').change(function () {
             if ($(this).prop('checked')) {
-                $('#authMethod, #authPrimaryKey, #authAuxKey, #authExpTime').attr('disabled', false);
+                $('#authMethod, #authPrimaryKey, #authExpTime').attr('disabled', false);
             } else {
-                $('#authMethod, #authPrimaryKey, #authAuxKey, #authExpTime').attr('disabled', true);
+                $('#authMethod, #authPrimaryKey, #authExpTime').attr('disabled', true);
             }
         });
         /*Authentication Method*/

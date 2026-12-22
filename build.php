@@ -1,7 +1,7 @@
 <?php
 /* =======================
     打包 zip
-    $ php build.php {$version}
+    $ php build.php
 ======================= */
 
 chdir(__DIR__);

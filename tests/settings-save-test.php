@@ -51,11 +51,11 @@ namespace {
     $baseline = [
         'ak' => 'original-key', 'sk' => 'original-secret', 'bucket' => 'original-bucket',
         'region' => 'oss-cn-hangzhou', 'path' => 'uploads', 'static_url' => '',
-        'internal' => false, 'vpc' => false, 'disable_upload' => false,
+        'internal' => false, 'disable_upload' => false,
         'nolocalsaving' => false, 'img_service' => false, 'img_style' => false,
         'source_img_protect' => false, 'custom_separator' => '', 'keep_settings' => false,
         'exclude' => '', 'urlAuth' => false, 'authMethod' => 'A',
-        'authPrimaryKey' => '', 'authAuxKey' => '', 'authExpTime' => 1,
+        'authPrimaryKey' => '', 'authExpTime' => 1,
     ];
     $setting = (new ReflectionClass(OSS\WP\Setting::class))->newInstanceWithoutConstructor();
     $update = new ReflectionMethod($setting, 'updateSettings');
@@ -79,13 +79,13 @@ namespace {
                 'access_key_secret' => ' new-secret ', 'bucket' => ' new-bucket ',
                 'region' => ' oss-cn-shanghai ', 'store_path' => ' uploads/new ',
                 'static_host' => 'https://cdn.example.com/path',
-                'internal' => '1', 'vpc' => '1', 'no_local_saving' => '1',
+                'internal' => '1', 'no_local_saving' => '1',
                 'img_service' => '1', 'img_style' => '1', 'source_img_protect' => '1',
                 'custom_separator' => '!', 'keep_settings' => '1',
                 'urlAuth' => '1', 'authMethod' => ' B ', 'authExpTime' => '12',
-                'authPrimaryKey' => ' new-primary ', 'authAuxKey' => ' new-aux ',
+                'authPrimaryKey' => ' new-primary ',
             ];
-            $GLOBALS['saved']['img_url'] = 'legacy';
+            $GLOBALS['saved'] += ['img_url' => 'legacy', 'vpc' => true, 'authAuxKey' => 'legacy'];
         }
         if ($case === 'upload-disabled') {
             $_POST += ['disable_upload' => '1', 'no_local_saving' => '1'];
@@ -122,13 +122,13 @@ namespace {
         if ($case === 'normalized-fields') {
             foreach (['sk' => 'new-secret', 'bucket' => 'new-bucket', 'region' => 'oss-cn-shanghai',
                 'path' => 'uploads/new', 'static_url' => 'cdn.example.com', 'authMethod' => 'B',
-                'authExpTime' => 12, 'authPrimaryKey' => 'new-primary', 'authAuxKey' => 'new-aux',
-                'internal' => true, 'vpc' => true, 'nolocalsaving' => true, 'img_service' => true,
+                'authExpTime' => 12, 'authPrimaryKey' => 'new-primary',
+                'internal' => true, 'nolocalsaving' => true, 'img_service' => true,
                 'img_style' => true, 'source_img_protect' => true, 'custom_separator' => '!',
                 'keep_settings' => true, 'urlAuth' => true] as $key => $expected) {
                 check($candidate[$key] === $expected, 'Normalization mismatch: ' . $key);
             }
-            check(!isset($candidate['img_url']), 'Legacy image URL must be removed');
+            check(!array_intersect_key($candidate, ['img_url' => 1, 'vpc' => 1, 'authAuxKey' => 1]), 'Obsolete options must be removed');
         }
         if ($case === 'upload-disabled') {
             check($candidate['disable_upload'] && !$candidate['nolocalsaving'], 'Disabled upload must prevent local cleanup');
