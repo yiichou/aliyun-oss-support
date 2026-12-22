@@ -8,6 +8,7 @@ function add_action($hook, $callback, $priority = 10, $arguments = 1) { $GLOBALS
 function add_filter($hook, $callback, $priority = 10, $arguments = 1) { $GLOBALS['hooks'][$hook] = $callback; }
 function get_post_meta($id, $key, $single) { return $GLOBALS['contexts'][$id] ?? ''; }
 function get_attached_file($id, $unfiltered = false) { return '/wordpress/uploads/' . $id . '.zip'; }
+function path_is_absolute($path) { return strpos($path, '/') === 0; }
 function check($condition, $message)
 {
     if (!$condition) {

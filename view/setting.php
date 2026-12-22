@@ -73,7 +73,7 @@ $d = 'aliyun-oss';
                 <th scope="row"><label for="static_host"></label><?php echo __('Bucket Host', $d) ?></th>
                 <td>
                     <input name="static_host" type="text" id="static_host" value="<?php echo esc_attr($options['static_url']) ?>" class="regular-text host">
-                    <?php echo is_ssl()?'<p class="description">'.__('Your site is working under https, please make sure the host can use https too.', $d).'</p>':'' ?>
+                    <?php echo OSS\WP\Config::isHttps()?'<p class="description">'.__('Your site is working under https, please make sure the host can use https too.', $d).'</p>':'' ?>
                 </td>
             </tr>
             <tr>
