@@ -26,7 +26,6 @@
 */
 
 define('ALIYUN_OSS_PATH', dirname(__FILE__));
-define('ALIYUN_OSS_MATEDATA_URL', 'https://chou.oss-cn-hangzhou.aliyuncs.com/aliyun-oss/plugin.json');
 require_once ALIYUN_OSS_PATH . '/vendor/autoload.php';
 require(ALIYUN_OSS_PATH . '/autoload.php');
 
