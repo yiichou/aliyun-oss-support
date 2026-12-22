@@ -77,10 +77,9 @@
 
 ## 关于不在本地服务器上保留文件
 
-『不在本地服务器上保留文件』建议不要开启, 理由如下:
+『不在本地服务器上保留文件』建议不要开启: 如果同时开启『图片服务』, 当你想停用这个插件的时候不可避免的会遇到缩略图丢失问题
 
-1. 如果同时开启『图片服务』, 当你想停用这个插件的时候不可避免的会遇到缩略图丢失问题
-2. 如果没有同时开启『图片服务』, 当你从后台删除图片或附件时, OSS 里面的缩略图无法被删掉
+3.6.1 及更早的版本开启此选项后, 从后台删除附件时 OSS 里的缩略图和原图不会被删掉。升级后新的删除操作会一并清理, 之前残留的文件需要手动删除
 
 ****
 
@@ -151,6 +150,7 @@ php tests\upload-filename-test.php
 php tests\translations-test.php
 php tests\installer-cleanup-test.php
 php tests\entry-points-test.php
+php tests\attachment-cleanup-test.php
 ```
 
 ## 贡献代码

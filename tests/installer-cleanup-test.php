@@ -7,6 +7,7 @@ require dirname(__DIR__) . '/src/Upload.php';
 function add_action($hook, $callback, $priority = 10, $arguments = 1) { $GLOBALS['hooks'][$hook] = $callback; }
 function add_filter($hook, $callback, $priority = 10, $arguments = 1) { $GLOBALS['hooks'][$hook] = $callback; }
 function get_post_meta($id, $key, $single) { return $GLOBALS['contexts'][$id] ?? ''; }
+function wp_get_attachment_metadata($id, $unfiltered = false) { return false; }
 function get_attached_file($id, $unfiltered = false) { return '/wordpress/uploads/' . $id . '.zip'; }
 function path_is_absolute($path) { return strpos($path, '/') === 0; }
 function check($condition, $message)
@@ -15,6 +16,11 @@ function check($condition, $message)
         throw new RuntimeException($message);
     }
 }
+$GLOBALS['wpdb'] = new class {
+    public $postmeta = 'wp_postmeta';
+    public function prepare($query, ...$arguments) { return $query; }
+    public function get_var($query) { return null; }
+};
 class RecordingClient
 {
     public $deleted = [];
@@ -40,9 +46,6 @@ foreach ([false, true] as $noLocalSaving) {
         check($delete->deleteRemoteFile('/wordpress/uploads/1.zip') === '/wordpress/uploads/1.zip', 'Cleanup must preserve local deletion path');
         check($client->deleted === [], 'Installer ZIP must not be deleted from OSS');
         $delete->deleteRemoteAttachment(2);
-        if (!$noLocalSaving) {
-            $delete->deleteRemoteFile('/wordpress/uploads/2.zip');
-        }
         $installer = in_array($action, ['upload-plugin', 'upload-theme'], true);
         check(count($client->deleted) === ($installer ? 0 : 1), 'Ordinary media ZIP deletion changed');
         if (!$installer) {
