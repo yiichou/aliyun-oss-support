@@ -40,7 +40,13 @@ class Upload
         }
         $ext = strtolower($ext);
         $object = trim(str_replace(Config::$baseDir, Config::$storePath, $dir), '/') . '/' . $filename;
-        $doesExist = $this->oc->doesObjectExist(Config::$bucket, $object);
+        try {
+            $doesExist = $this->oc->doesObjectExist(Config::$bucket, $object);
+        } catch (Exception $e) {
+            // 无法确认是否重名时按重名处理，避免覆盖已有对象；如果 OSS 不可用，后续上传会返回具体错误
+            error_log('Aliyun OSS: failed to check whether ' . $object . ' exists: ' . $e->getMessage());
+            $doesExist = true;
+        }
         $doesExist && $filename = rtrim($filename, $ext) . '-' . strtolower(wp_generate_password(3, false)) . $ext;
         return $filename;
     }
