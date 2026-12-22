@@ -122,5 +122,11 @@ namespace {
             check(strpos($report['warning'], 'oss://test-bucket/test-object.txt') !== false, 'Exact cleanup path missing');
         }
     }
-    echo "PASS: 11 cases covering validation orchestration, report shape, prefixes, regions and cleanup warnings.\n";
+    foreach ([['ak' => '', 'sk' => 'test-secret'], ['ak' => 'test-key', 'sk' => '']] as $credentials) {
+        OSS\WP\OssClientAdapter::$calls = [];
+        check(!OSS\WP\Config::checkOssConfig($credentials + OSS\WP\Config::$originOptions, $report), 'Missing credentials must fail validation');
+        check(OSS\WP\OssClientAdapter::$calls === [], 'Missing credentials must not reach OSS');
+        check(strpos($report['warning'], 'are required') !== false, 'Missing credentials must be visible without expanding details');
+    }
+    echo "PASS: 13 cases covering validation orchestration, report shape, prefixes, regions and cleanup warnings.\n";
 }
