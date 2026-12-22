@@ -91,6 +91,10 @@ msgstr "权限验证通过，但配置保存失败。"
 msgid "Permission verification failed. The settings have not been saved."
 msgstr "权限验证失败，配置未保存。"
 
+#: src/Config.php
+msgid "AccessKey and AccessKeySecret are required. AccessKeySecret is cleared after a failed save, please enter it again."
+msgstr "请填写 AccessKey 和 AccessKeySecret。保存失败后 AccessKeySecret 会被清空，需要重新填写。"
+
 #: vendor/plugin-update-checker/Puc/v4p4/Plugin/UpdateChecker.php:395
 msgid "Check for updates"
 msgstr "检查更新"

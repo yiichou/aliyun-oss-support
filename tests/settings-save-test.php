@@ -6,6 +6,7 @@ namespace OSS\WP {
         public static $valid = false;
         public static $candidate;
         public static $warning = '';
+        public static $originOptions = ['ak' => '', 'sk' => '', 'authPrimaryKey' => ''];
 
         public static function checkOssConfig($options, ?array &$report = null)
         {
@@ -60,11 +61,11 @@ namespace {
     $update = new ReflectionMethod($setting, 'updateSettings');
     $update->setAccessible(true);
 
-    foreach (['invalid-key', 'invalid-secret', 'valid', 'unchanged', 'write-failure', 'cleanup-failure', 'normalized-fields', 'upload-disabled', 'image-service-disabled'] as $case) {
-        $GLOBALS['saved'] = $baseline;
+    foreach (['invalid-key', 'invalid-secret', 'valid', 'unchanged', 'write-failure', 'cleanup-failure', 'normalized-fields', 'upload-disabled', 'image-service-disabled', 'first-save-without-secret'] as $case) {
+        $GLOBALS['saved'] = $case === 'first-save-without-secret' ? [] : $baseline;
         $GLOBALS['writes'] = 0;
         $GLOBALS['writeFailure'] = $case === 'write-failure';
-        OSS\WP\Config::$valid = !in_array($case, ['invalid-key', 'invalid-secret', 'cleanup-failure'], true);
+        OSS\WP\Config::$valid = !in_array($case, ['invalid-key', 'invalid-secret', 'cleanup-failure', 'first-save-without-secret'], true);
         OSS\WP\Config::$warning = $case === 'cleanup-failure' ? 'Cleanup failed: oss://test-bucket/test.txt' : '';
         $_POST = ['access_key' => $case === 'unchanged' ? 'original-key' : 'candidate-key'];
         if ($case === 'invalid-secret') {
@@ -113,7 +114,9 @@ namespace {
             check($GLOBALS['saved'] === $candidate && $GLOBALS['writes'] === 1, 'Valid settings must be persisted after validation');
             check(strpos($message, 'The settings have been saved') !== false, 'Missing success feedback');
         }
-        if (!in_array($case, ['invalid-secret', 'normalized-fields'], true)) {
+        if ($case === 'first-save-without-secret') {
+            check($candidate['sk'] === '' && $candidate['authPrimaryKey'] === '', 'Fields missing on first save must fall back to defaults');
+        } elseif (!in_array($case, ['invalid-secret', 'normalized-fields'], true)) {
             check($candidate['sk'] === 'original-secret', 'Empty secret must retain existing secret');
         }
         if ($case === 'normalized-fields') {
@@ -137,5 +140,5 @@ namespace {
             check(strpos(substr($message, 0, strpos($message, '<details>')), OSS\WP\Config::$warning) !== false, 'Cleanup path must be visible without expanding details');
         }
     }
-    echo "PASS: 9 cases covering save ordering, normalization, option dependencies and visible cleanup warnings.\n";
+    echo "PASS: 10 cases covering save ordering, normalization, option dependencies and visible cleanup warnings.\n";
 }

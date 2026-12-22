@@ -38,15 +38,18 @@ class Config
         'sk' => "",
         'region' => "oss-cn-hangzhou",
         'internal' => false,
+        'vpc' => false,
         'path' => "",
         'static_url' => "",
         'img_url' => "",
+        'img_service' => false,
         'img_style' => false,
         'source_img_protect' => false,
         'custom_separator' => "",
         'nolocalsaving' => false,
         'disable_upload' => false,
         'exclude' => "",
+        'keep_settings' => false,
         'urlAuth' => false,
         'authMethod' => "A",
         'authPrimaryKey' => "",
@@ -128,6 +131,11 @@ class Config
     public static function checkOssConfig($options, ?array &$report = null)
     {
         $report = ['details' => '', 'warning' => ''];
+        if (empty($options['ak']) || empty($options['sk'])) {
+            // 保存失败后表单不回显 Secret，首次配置时再次提交很容易漏填
+            $report['warning'] = __('AccessKey and AccessKeySecret are required. AccessKeySecret is cleared after a failed save, please enter it again.', 'aliyun-oss');
+            return false;
+        }
         $endPoint = self::getEndPoint($options['region'], $options['internal']);
         try {
             $region = preg_replace('/^oss-/', '', $options['region']);

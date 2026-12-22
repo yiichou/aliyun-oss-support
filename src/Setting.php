@@ -86,7 +86,7 @@ class Setting
 
     private function updateSettings(): array
     {
-        $options = get_option('oss_options', array());
+        $options = get_option('oss_options', array()) + Config::$originOptions;
 
         isset($_POST['access_key']) && $options['ak'] = trim($_POST['access_key']);
         isset($_POST['region']) && $options['region'] = trim($_POST['region']);
