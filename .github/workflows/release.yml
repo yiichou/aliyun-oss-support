@@ -1,0 +1,83 @@
+name: Release
+
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+  # 在分支上手动触发是 dry-run：除了最后创建 release，其余步骤都会跑
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    name: Check version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check tag against plugin version
+        run: |
+          version=$(sed -nE 's/^ \* Version:[[:space:]]*([^[:space:]]+).*/\1/p' aliyun-oss.php)
+          if [ -z "$version" ]; then
+            echo "::error file=aliyun-oss.php::Version header not found"
+            exit 1
+          fi
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "$version" ]; then
+            echo "::error file=aliyun-oss.php::Tag $GITHUB_REF_NAME does not match plugin version $version"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Extract release notes from CHANGELOG.md
+        run: |
+          awk -v heading="### 版本号: $VERSION" '
+            /^### /        { found = ($0 == heading); next }
+            /^修正日期/    { next }
+            found && (NF || started) { started = 1; print }
+          ' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "::warning file=CHANGELOG.md::No entry for $VERSION, GitHub will generate the release notes"
+          fi
+          cat notes.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: notes
+          path: notes.md
+          if-no-files-found: error
+
+  ci:
+    name: CI
+    needs: prepare
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    name: Publish
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          merge-multiple: true
+
+      - name: Check downloaded package
+        run: ls -l notes.md aliyun-oss-*.zip
+
+      - name: Create GitHub release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if [ -s notes.md ]; then
+            notes=(--notes-file notes.md)
+          else
+            notes=(--generate-notes)
+          fi
+          gh release create "$GITHUB_REF_NAME" "aliyun-oss-$GITHUB_REF_NAME.zip" \
+            --verify-tag --title "$GITHUB_REF_NAME" "${notes[@]}"

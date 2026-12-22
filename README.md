@@ -102,6 +102,19 @@
 
 ## 打包发布
 
+### 自动发布
+
+推送到 `master` 或提交 PR 时，GitHub Actions 会在 PHP 8.0 – 8.5 上运行语法检查和测试，并打包一份安装包供下载试用。
+
+发布新版本：
+
+1. 更新 `aliyun-oss.php` 中的 `Version`，并在 `CHANGELOG.md` 顶部添加 `### 版本号: <版本号>` 一节。
+2. 合并到 `master` 后，推送与 `Version` 一致的 tag（不带 `v` 前缀），例如 `git tag 3.6.1 && git push origin 3.6.1`。
+
+测试通过后会自动创建 GitHub Release，附上安装包，并以 CHANGELOG 中对应版本的内容作为说明。tag 与 `Version` 不一致时不会发布。
+
+### 本地打包
+
 在项目根目录执行：
 
 ```powershell
