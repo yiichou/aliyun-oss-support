@@ -122,7 +122,7 @@ composer install --no-dev --prefer-dist
 php build.php
 ```
 
-安装包输出到 `out/aliyun-oss-<版本号>.zip`，包含插件源码和 `vendor/` 运行依赖。`vendor/` 和 `out/` 不提交到 Git。源码使用 `OSS\WP\OssClientAdapter` 接入 SDK v2，保留后台和 REST 初始化钩子。后台设置钩子在插件加载时注册，确保设置页面在 `admin_menu` 阶段可用。
+安装包输出到 `out/aliyun-oss-<版本号>.zip`，包含插件源码和 `vendor/` 运行依赖。`vendor/` 和 `out/` 不提交到 Git。源码使用 `OSS\WP\OssClientAdapter` 接入 SDK v2。上传和删除的钩子在插件加载时注册，对后台、REST、XML-RPC、WP-CLI、cron 和前台请求都生效；OSS client 在首次访问 OSS 时才创建。后台设置钩子在插件加载时注册，确保设置页面在 `admin_menu` 阶段可用。
 
 配置保存同时验证列举、上传和删除权限：`ListObjects` 仅请求存储目录前缀下最多一个对象；随后在 Bucket 根目录上传一个小型测试对象，命名为 `aliyun-oss-permission-test-<UTC时间戳>-<随机串>.txt`，再删除同一个对象。保存反馈合并为页面顶部的一条可关闭消息，默认只显示配置是否保存；三项权限验证结果及错误 trace 放在默认折叠的「查看详情」中。清理失败的残留对象路径始终显示在消息中，需手动检查和删除。配置先验证，全部通过后才保存；验证失败保留原配置，并提示配置未保存。表单保留本次填写的字段以便重试，AccessKey Secret 不回显；打开页面时不显示默认的验证说明。网络故障或缺少任一验证权限也会阻止保存。
 
@@ -150,6 +150,7 @@ php tests\config-validation-test.php
 php tests\upload-filename-test.php
 php tests\translations-test.php
 php tests\installer-cleanup-test.php
+php tests\entry-points-test.php
 ```
 
 ## 贡献代码

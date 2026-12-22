@@ -52,9 +52,21 @@ class Delete
         if (Config::isInstallerRequest() || in_array($file, $this->installerFiles, true)) {
             return $file;
         }
+        // wp_delete_file 也会被用来删除 uploads 之外的文件，这些文件不在 OSS 上
+        if (path_is_absolute($file) && strpos($file, Config::$baseDir . '/') !== 0) {
+            return $file;
+        }
         if (false === strpos($file, '@')) {
             $del_file = ltrim(str_replace(Config::$baseDir, Config::$storePath, $file), '/');
-            $this->oc->deleteObject(Config::$bucket, $del_file);
+            try {
+                $this->oc->deleteObject(Config::$bucket, $del_file);
+            } catch (Exception $e) {
+                // 后台操作直接报错以便重试；前台、cron 等入口只记录日志，不因 OSS 故障中断请求
+                if (is_admin() || defined('REST_REQUEST')) {
+                    throw $e;
+                }
+                error_log('Aliyun OSS: failed to delete ' . $del_file . ': ' . $e->getMessage());
+            }
         }
 
         return $file;

@@ -67,7 +67,7 @@ class Config
         self::$region = preg_replace('/^oss-/', '', $options['region']);
 
         if ($options['static_url']) {
-            self::$staticHost = is_ssl() ? "https://{$options['static_url']}" : "http://{$options['static_url']}";
+            self::$staticHost = (self::isHttps() ? 'https://' : 'http://') . $options['static_url'];
         }
         self::$safeStaticHost = "https://{$options['bucket']}.{$options['region']}.aliyuncs.com";
 
@@ -93,6 +93,19 @@ class Config
         self:: $urlAuthPrimaryKey =  $options['authPrimaryKey'];
         self:: $urlAuthAuxKey =  $options['authAuxKey'];
         self:: $urlAuthExpTime =  $options['authExpTime'] ;
+
+        if (self::$accessKeyId && self::$accessKeySecret && self::$endpoint) {
+            self::$ossClient = new LazyOssClient();
+        }
+    }
+
+    /**
+     * 站点是否使用 https
+     * 反向代理终止 TLS 且没有正确传递协议时 is_ssl() 为 false，所以同时检查站点地址
+     */
+    public static function isHttps(): bool
+    {
+        return is_ssl() || stripos(get_option('home'), 'https://') === 0;
     }
 
     public static function monthDir($time)
@@ -105,24 +118,6 @@ class Config
     {
         $wp_upload_dir = wp_upload_dir();
         return $wp_upload_dir['baseurl'];
-    }
-
-    public static function initOssClient()
-    {
-        if (empty(self::$accessKeyId) || empty(self::$accessKeySecret) || empty(self::$endpoint)) {
-            return;
-        }
-
-        if (!is_admin() && $_FILES && !current_user_can( 'edit_posts' ) && !defined( 'REST_REQUEST' )) {
-            return;
-        }
-
-        try {
-            self::$ossClient = new OssClientAdapter(self::$accessKeyId, self::$accessKeySecret, self::$endpoint, self::$region);
-        } catch (\Exception $e) {
-            $html = "<div id='oss-warning' class='error fade'><p>%s: %s</p></div>";
-            echo sprintf($html, __('Aliyun OSS', 'aliyun-oss'), $e->getMessage());
-        }
     }
 
     public static function isInstallerRequest(): bool

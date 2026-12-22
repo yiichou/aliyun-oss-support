@@ -4,8 +4,8 @@
  * Description: 使用阿里云 OSS 作为附件的存储空间。 This is a plugin that used Aliyun OSS for attachments remote saving.
  * Author: Ivan Chou
  * Author URI: https://yii.im/
- * Version: 3.6.0
- * Updated_at: 2026-10-12
+ * Version: 3.6.1
+ * Updated_at: 2026-12-22
  */
 
 /*  Copyright 2016  Ivan Chou  (email : yiichou@gmail.com)
@@ -38,19 +38,12 @@ if (Config::$staticHost) {
     new OSS\WP\UrlHelper();
 }
 
+// 在插件加载时注册，后台、REST、XML-RPC、WP-CLI、cron 和前台表单的上传才都能同步到 OSS
+if (Config::$ossClient) {
+    Config::$disableUpload || new OSS\WP\Upload(Config::$ossClient);
+    new OSS\WP\Delete(Config::$ossClient);
+}
+
 if (is_admin()) {
     new OSS\WP\Setting();
 }
-
-function init() {
-    Config::initOssClient();
-
-    if (Config::$ossClient) {
-        Config::$disableUpload || new OSS\WP\Upload(Config::$ossClient);
-        new OSS\WP\Delete(Config::$ossClient);
-    }
-}
-
-
-add_filter('admin_init', 'init');
-add_filter('rest_api_init', 'init', 800);
